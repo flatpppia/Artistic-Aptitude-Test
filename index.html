@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日神与酒神 · 艺术倾向测试</title>
+<style>
+:root{
+  --bg:#edf4f0;        /* 浅薄荷绿背景 */
+  --card:#f8fbf9;      /* 卡片背景 */
+  --ink:#2b3330;       /* 主文字色 */
+  --muted:#7a8580;     /* 辅助文字色 */
+  --line:#dbe5df;      /* 分割线 */
+  --accent:#4a7c6f;    /* 主色调 */
+  
+  /* 颜色轴：琥珀 -> 黄绿 -> 青色 */
+  --c0:#d98841; /* 狂放酒神 - 深琥珀 */
+  --c1:#eab773; /* 洒脱酒神 - 浅琥珀 */
+  --c2:#b6d1a8; /* 圆满融合 - 浅黄绿 */
+  --c3:#78b1ad; /* 探索日神 - 浅青 */
+  --c4:#47888c; /* 秩序日神 - 深青 */
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink); line-height:1.65;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 64px}
+h1,h2,h3{font-family:Georgia,"Songti SC","Noto Serif SC",serif;font-weight:600;line-height:1.35;margin:0 0 12px}
+h1{font-size:30px}
+h2{font-size:22px}
+p{margin:0 0 12px}
+.small{font-size:13px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,0.02)}
+.btn{display:inline-block;border:none;border-radius:10px;padding:12px 24px;font-size:15px;cursor:pointer;
+  background:var(--ink);color:#fff;font-family:inherit;transition:opacity .15s}
+.btn:hover{opacity:.86}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.center{text-align:center}
+.note{background:#e3eee8;border-left:3px solid var(--accent);padding:14px 16px;border-radius:6px;font-size:13.5px;color:#4a5953}
+
+/* 昵称输入框 */
+.nick-input {
+  width: 80%; max-width: 300px; padding: 12px 16px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: #fff; font-family: inherit; font-size: 15px;
+  color: var(--ink); text-align: center; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  margin-bottom: 24px;
+}
+.nick-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(74,124,111,0.1);
+}
+.nick-input::placeholder { color: var(--muted); }
+
+/* 答题页 */
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:13px;color:var(--muted)}
+.bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:24px}
+.bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.legend{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:20px;padding:0 10px}
+.q{margin-bottom:32px}
+.qtext{font-size:16px;margin-bottom:16px;color:var(--ink)}
+.opts{display:flex;justify-content:space-between;align-items:center;padding:0 10px}
+.opts button{
+  border:2px solid var(--line); background:#fff; border-radius:50%; cursor:pointer;
+  transition:all .2s; padding:0; display:flex; align-items:center; justify-content:center;
+}
+.opts button:hover{border-color:var(--accent)}
+/* 圆圈大小：两边大，中间小 */
+.opts button:nth-child(1),.opts button:nth-child(5){width:36px;height:36px}
+.opts button:nth-child(2),.opts button:nth-child(4){width:28px;height:28px}
+.opts button:nth-child(3){width:20px;height:20px}
+/* 选中状态 */
+.opts button.on{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px rgba(74,124,111,0.15)}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:28px}
+
+/* 结果页 */
+.axis{margin:20px 0 4px}
+.axis-track{position:relative;height:42px;border-radius:8px;overflow:hidden;display:flex;box-shadow:inset 0 1px 4px rgba(0,0,0,0.1)}
+.axis-track span{display:flex;align-items:center;justify-content:center;font-size:11.5px;color:#fff;
+  letter-spacing:.05em;width:20%; font-weight:500}
+.seg0{background:var(--c0)}
+.seg1{background:var(--c1)}
+.seg2{background:var(--c2)}
+.seg3{background:var(--c3)}
+.seg4{background:var(--c4)}
+.pointer{position:relative;height:14px}
+.pointer i{position:absolute;top:0;transform:translateX(-50%);width:0;height:0;
+  border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:12px solid var(--ink)}
+.axis-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.result-title{font-size:32px;margin:6px 0 8px;color:var(--ink)}
+.tagline{font-size:15.5px;color:var(--muted);margin-bottom:0}
+.trans{background:#f0ece3;border-left:4px solid var(--c0);padding:14px 16px;border-radius:6px;font-size:14.5px;margin:20px 0;line-height:1.6}
+.dim{margin-bottom:12px}
+.dim-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;color:#4a5953;font-weight:500}
+.dim-bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.dim-bar>i{display:block;height:100%;border-radius:4px}
+
+/* 优势/风险卡片美化 */
+.attr-block { margin-bottom: 20px; padding-left: 16px; position: relative; }
+.attr-block::before { content:''; position:absolute; left:0; top:4px; bottom:4px; width:4px; border-radius:2px; }
+.attr-strength::before { background: #78b1ad; }
+.attr-risk::before { background: #d98841; }
+.attr-method::before { background: #b6d1a8; }
+.attr-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: #2b3330; display:flex; align-items:center;}
+.attr-desc { font-size: 14.5px; color: #5c6661; line-height: 1.6; margin: 0; }
+
+.list li{margin-bottom:6px}
+ul{padding-left:20px;margin:0 0 12px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 首页 -->
+  <div id="view-home">
+    <div class="center" style="padding:28px 0 10px">
+      <h1>日神与酒神</h1>
+      <p class="small" style="font-size:15px">一份关于艺术倾向的自我探索</p>
+    </div>
+    <div class="card">
+      <p>这份测试基于尼采在《悲剧的诞生》中提出的两种艺术冲动：<b>日神（阿波罗）</b>与<b>酒神（狄俄尼索斯）</b>。日神代表形式、比例、边界与个体化；酒神代表情感、沉浸、狂喜与边界的消融。</p>
+      <p>共 <b>40 题</b>，约需 5—8 分钟。请凭第一直觉作答，不必反复斟酌。没有好坏对错，只有倾向差异。</p>
+      <p class="small">结果会给出你的主类型，以及你是否处在两个类型之间的过渡带。</p>
+    </div>
+    <div class="note" style="margin-bottom:24px">
+      本测试基于尼采日神/酒神美学构念编制，结果仅供自我探索与娱乐参考。
+    </div>
+    
+    <div class="center">
+      <input type="text" id="nickname" class="nick-input" placeholder="请输入你的昵称（选填）" maxlength="15">
+      <br>
+      <button class="btn" id="start">开始测试</button>
+    </div>
+  </div>
+
+  <!-- 答题 -->
+  <div id="view-quiz" class="hidden">
+    <div class="topbar">
+      <span id="pageinfo">第 1 / 8 页</span>
+      <span>凭直觉选择</span>
+    </div>
+    <div class="bar"><i id="progress"></i></div>
+    <div class="legend"><span>非常不同意</span><span>非常同意</span></div>
+    <div id="questions"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prev">上一页</button>
+      <button class="btn" id="next">下一页</button>
+    </div>
+  </div>
+
+  <!-- 结果 -->
+  <div id="view-result" class="hidden"></div>
+
+</div>
+
+<script>
+/* ================= 题库（40题） ================= */
+const QUESTIONS = [
+  // A 形式秩序
+  {id:1, dim:'form', key:'apollo', text:'我常常先注意到作品的构图、比例和结构。'},
+  {id:2, dim:'form', key:'apollo', text:'哪怕情绪很强，只要结构松散，我就很难真正满意。'},
+  {id:3, dim:'form', key:'apollo', text:'我喜欢把复杂想法整理成清晰、有层次的表达。'},
+  {id:4, dim:'form', key:'dionysus', text:'比起精确的细节，我更在意作品有没有“气场”。'},
+  {id:5, dim:'form', key:'dionysus', text:'如果一件作品太工整、太有秩序，我反而觉得缺少生命力。'},
+  // B 情感强度
+  {id:6, dim:'emotion', key:'apollo', text:'我偏爱克制、冷静、留有余地的表达。'},
+  {id:7, dim:'emotion', key:'apollo', text:'我不太喜欢作品过度煽情或强迫我投入情绪。'},
+  {id:8, dim:'emotion', key:'apollo', text:'我更喜欢那些让我保持理智、而不是完全被情绪吞没的作品。'},
+  {id:9, dim:'emotion', key:'dionysus', text:'我被强烈情绪淹没时，反而觉得那才是艺术。'},
+  {id:10, dim:'emotion', key:'dionysus', text:'我很容易在音乐、影像或现场表演中进入忘我状态。'},
+  // C 规则态度
+  {id:11, dim:'rule', key:'apollo', text:'明确的限制和规则常常能激发我的创造力。'},
+  {id:12, dim:'rule', key:'apollo', text:'我愿意在给定框架里反复打磨，而不是推翻框架。'},
+  {id:13, dim:'rule', key:'apollo', text:'我觉得形式规矩不是束缚，而是作品站得住的前提。'},
+  {id:14, dim:'rule', key:'dionysus', text:'规则多半会束缚创造，真正好的艺术要打破它。'},
+  {id:15, dim:'rule', key:'dionysus', text:'如果创作没有冒险和越界，我会觉得太安全。'},
+  // D 创作过程
+  {id:16, dim:'process', key:'apollo', text:'动手前，我通常先列计划、搭框架、定步骤。'},
+  {id:17, dim:'process', key:'apollo', text:'我习惯先做草图或小样，再逐步修改到满意。'},
+  {id:18, dim:'process', key:'apollo', text:'创作时，我喜欢按部就班推进，不太喜欢中途大改。'},
+  {id:19, dim:'process', key:'dionysus', text:'我更喜欢一气呵成，边做边改，让直觉带路。'},
+  {id:20, dim:'process', key:'dionysus', text:'我的作品经常在过程中长成和最初设想完全不同的样子。'},
+  // E 审美接受
+  {id:21, dim:'reception', key:'apollo', text:'最能打动我的，是静穆、完整、均衡的作品。'},
+  {id:22, dim:'reception', key:'apollo', text:'我喜欢看完之后能慢慢回味、结构清楚的作品。'},
+  {id:23, dim:'reception', key:'apollo', text:'我欣赏那些技艺精准、完成度高的作品。'},
+  {id:24, dim:'reception', key:'dionysus', text:'我最享受的是被作品卷进去、暂时忘记自己的时刻。'},
+  {id:25, dim:'reception', key:'dionysus', text:'比起“完成得很好”，我更看重作品有没有生命冲力。'},
+  // F 边界融合
+  {id:26, dim:'boundary', key:'apollo', text:'欣赏艺术时，我希望自己保持清醒和独立判断。'},
+  {id:27, dim:'boundary', key:'apollo', text:'我不太喜欢完全被气氛带走，喜欢留一点距离。'},
+  {id:28, dim:'boundary', key:'apollo', text:'作品应该让观众意识到自己，而不是吞没观众。'},
+  {id:29, dim:'boundary', key:'dionysus', text:'我最喜欢的艺术体验，是自我边界消失、和大家融在一起。'},
+  {id:30, dim:'boundary', key:'dionysus', text:'我渴望在艺术中找到一种彻底忘我的、融入其中的体验。'},
+  // G 控制需求
+  {id:31, dim:'control', key:'apollo', text:'作品如果粗糙、失控、没收尾，我会非常不安。'},
+  {id:32, dim:'control', key:'apollo', text:'我很难接受“先这样吧”，总想把它改到完整。'},
+  {id:33, dim:'control', key:'apollo', text:'创作中一旦偏离计划，我会明显焦虑。'},
+  {id:34, dim:'control', key:'dionysus', text:'我愿意保留偶然、失误和失控留下的痕迹。'},
+  {id:35, dim:'control', key:'dionysus', text:'作品不必什么都交代清楚，留点混乱和空白反而好。'},
+  // H 媒介偏好
+  {id:36, dim:'media', key:'apollo', text:'我更喜欢雕塑、建筑、绘画、设计这类有明确形体的艺术。'},
+  {id:37, dim:'media', key:'apollo', text:'我喜欢可以反复观看、慢慢分析细节的作品。'},
+  {id:38, dim:'media', key:'apollo', text:'我偏爱技艺精确、手工感强的创作。'},
+  {id:39, dim:'media', key:'dionysus', text:'我更容易被音乐、舞蹈、戏剧、现场演出点燃。'},
+  {id:40, dim:'media', key:'dionysus', text:'比起静态作品，我更喜欢有时效性、不可复制的现场。'}
+];
+
+const DIM_LABEL = {
+  form:'形式秩序', emotion:'情感强度', rule:'规则态度', process:'创作过程',
+  reception:'审美接受', boundary:'边界融合', control:'控制需求', media:'媒介偏好'
+};
+
+/* ================= 类型定义 ================= */
+const TYPES = [
+  { name:'狂放酒神型', tagline:'你追求沉浸、忘我和打破边界。',
+    body:'你明显偏向酒神一侧。你更容易被音乐、现场、身体参与、强烈氛围和不可复制的瞬间点燃。你欣赏那些有生命冲力、敢于越界、甚至带一点危险感的表达。对你来说，艺术如果太安全、太工整、太有距离，往往就不够。',
+    strengths:'生命冲力强，敢于冒险，容易做出有冲击力和现场感的作品。',
+    risks:'可能轻视结构，导致作品“有感觉但站不住”；也可能过度依赖灵感状态。',
+    method:'给狂放设一个很小的承重骨架：一个截止线、一个必须保留的结构点、一次冷静复盘。不是限制你，而是让爆发留下痕迹。' },
+  { name:'洒脱酒神型', tagline:'你以直觉和感染力主导，但仍保留一点结构意识。',
+    body:'你偏向酒神一侧，但不是极端。你更相信直觉、氛围、现场感和生命冲力，不太喜欢被规则捆住；但你也知道结构有用——你只是希望结构服务于感觉，而不是反过来压住感觉。你容易做出有气息、有情绪流动的东西。',
+    strengths:'直觉强，感染力好，能捕捉别人抓不住的情绪和氛围。',
+    risks:'开头容易很猛，收尾可能困难；状态不好时产出不稳定。',
+    method:'先自由爆发，再设一个最低限度的骨架和截止线。你不需要变成日神型，只需要让狂放有个能承重的框。' },
+  { name:'圆满融合型', tagline:'你既要强烈的情感，也要它最终站得住。',
+    body:'你落在日神与酒神的中间带。你不太满足于“只有形式”或“只有情绪”。你理想中的作品，是情感有冲力、形式能承重，既能把人卷进去，又经得起回头看。你身上同时有两种冲动，最接近尼采所说的“悲剧式结合”。',
+    strengths:'能做出既有感染力又有结构的作品，审美要求高，综合能力强。',
+    risks:'标准高，容易两头拉扯；可能因为“既想要又想要”而难以下笔或难以收尾。',
+    method:'初稿靠酒神，修改靠日神。先允许自己爆发，再用冷处理搭骨架。' },
+  { name:'探索日神型', tagline:'你喜欢规则，但不是为了守规则，而是为了在规则里玩出变化。',
+    body:'你偏向日神一侧，但不是极端秩序型。你重视形式、结构和技艺，同时也愿意在框架内做实验。你不太喜欢彻底失控，但也不满足于安全、工整、没有新意的表达。你更像是在有边界的游乐场里创作的人。',
+    strengths:'兼顾形式与变化，既能控制结构，又保留探索空间。',
+    risks:'可能在“守规则”和“打破规则”之间犹豫，导致方向摇摆或反复修改。',
+    method:'用变体实验推进：定一个基本框架，每次只改一个变量。既保留结构，又给直觉留入口。' },
+  { name:'秩序日神型', tagline:'你相信清晰的形式本身就有力量。',
+    body:'你明显偏向日神一侧。你容易被结构、比例、层次和完成度打动。对你来说，作品不仅要“有感觉”，还要站得住、收得回、经得起反复看。你未必排斥强烈情感，但你更希望情感被形式承托，而不是放任它漫出来。',
+    strengths:'形式意识强，完成度高，能把复杂想法整理成清晰表达。',
+    risks:'可能过度控制，容易觉得“不够完整”就是失败；有时会压住作品的生命冲力。',
+    method:'先搭框架，再在框架内做有限度的自由实验。给自己设一个“允许粗糙”的环节，避免过早精修。' }
+];
+
+const BOUNDS = [2.0, 2.6, 3.4, 4.0];  // 五个区间的四个边界
+const BOUNDARY_BAND = 0.10;            // 过渡带宽度
+const PER_PAGE = 5;                    // 每页5题，共8页
+
+/* ================= 题序：按维度轮转打散 ================= */
+const DIM_ORDER = ['form','emotion','rule','process','reception','boundary','control','media'];
+const GROUPS = {};
+DIM_ORDER.forEach(d => GROUPS[d] = QUESTIONS.filter(q => q.dim === d));
+const ORDER = [];
+for (let i = 0; i < 5; i++) {
+  DIM_ORDER.forEach(d => { if (GROUPS[d][i]) ORDER.push(GROUPS[d][i]); });
+}
+const TOTAL_PAGES = Math.ceil(ORDER.length / PER_PAGE);
+
+/* ================= 状态 ================= */
+let answers = {};
+let page = 0;
+let userNickname = ''; // 存储用户昵称
+
+const $ = s => document.querySelector(s);
+const views = {
+  home: $('#view-home'),
+  quiz: $('#view-quiz'),
+  result: $('#view-result')
+};
+function show(name){
+  Object.values(views).forEach(v => v.classList.add('hidden'));
+  views[name].classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+
+/* ================= 计分 ================= */
+function scored(q, v){ return q.key === 'apollo' ? v : 6 - v; }
+
+function computeResult(){
+  const CORE = ['form','emotion','rule','process','reception','boundary'];
+  const coreItems = QUESTIONS.filter(q => CORE.includes(q.dim));
+  let sum = 0;
+  coreItems.forEach(q => sum += scored(q, answers[q.id]));
+  const axis = sum / coreItems.length;
+
+  const dims = {};
+  Object.keys(DIM_LABEL).forEach(d => {
+    const items = QUESTIONS.filter(q => q.dim === d);
+    let s = 0;
+    items.forEach(q => s += scored(q, answers[q.id]));
+    dims[d] = s / items.length;
+  });
+
+  let idx = 0;
+  BOUNDS.forEach((b,i) => { if (axis >= b) idx = i + 1; });
+
+  let nearest = 0, dist = Infinity;
+  BOUNDS.forEach((b,i) => {
+    const d = Math.abs(axis - b);
+    if (d < dist){ dist = d; nearest = i; }
+  });
+
+  let nearIdx = null;
+  if (dist <= BOUNDARY_BAND){
+    nearIdx = (axis < BOUNDS[nearest]) ? nearest + 1 : nearest;
+    if (nearIdx === idx) nearIdx = null;
+  }
+
+  return { axis, dims, idx, nearIdx, dist };
+}
+
+/* ================= 剖面提示 ================= */
+function profileNotes(dims, idx){
+  const out = [];
+  const lowSide = idx <= 1;   // 酒神侧
+  const highSide = idx >= 3;  // 日神侧
+
+  if (lowSide && dims.control >= 3.6)
+    out.push('你的控制需求偏高：你以直觉和感染力主导，但不太能接受作品最后真的散掉。你不是纯崇拜混乱的人。');
+  if (highSide && dims.control <= 2.4)
+    out.push('你的控制需求偏低：你形式意识强，但对未完成和失控的容忍度也高，不怕作品留毛边。');
+  if (highSide && dims.emotion <= 2.4)
+    out.push('你的情感强度分偏低：你更享受静穆、克制、有距离感的作品。');
+  if (lowSide && dims.form >= 3.6)
+    out.push('你的形式秩序分偏高：你的酒神倾向不是“越乱越好”，而是希望强烈情感最终有结构承托。');
+
+  if (dims.media >= 3.6)
+    out.push('媒介偏好：你更偏静态造型类艺术（绘画、雕塑、建筑、设计），喜欢可以反复观看、慢慢分析的细节。');
+  else if (dims.media <= 2.4)
+    out.push('媒介偏好：你更偏现场表演类艺术（音乐、舞蹈、戏剧、现场演出），喜欢即时、不可复制、身体参与感强的体验。');
+  else
+    out.push('媒介偏好：你在静态造型与现场表演之间比较均衡，不特别偏向某一类。');
+
+  return out;
+}
+
+/* ================= 答题渲染 ================= */
+function renderQuiz(){
+  const items = ORDER.slice(page*PER_PAGE, (page+1)*PER_PAGE);
+  const box = $('#questions');
+  box.innerHTML = '';
+
+  items.forEach(q => {
+    const el = document.createElement('div');
+    el.className = 'q';
+    el.innerHTML = `
+      <div class="qtext">${q.text}</div>
+      <div class="opts">
+        ${[1,2,3,4,5].map(v => `<button data-q="${q.id}" data-v="${v}" aria-label="${v}"></button>`).join('')}
+      </div>`;
+    box.appendChild(el);
+  });
+
+  box.querySelectorAll('.opts button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const qid = +btn.dataset.q;
+      answers[qid] = +btn.dataset.v;
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      updateNav();
+    });
+  });
+
+  // 回填已选
+  box.querySelectorAll('.opts button').forEach(btn => {
+    if (answers[+btn.dataset.q] === +btn.dataset.v) btn.classList.add('on');
+  });
+
+  $('#pageinfo').textContent = `第 ${page+1} / ${TOTAL_PAGES} 页`;
+  $('#progress').style.width = `${((page+1)/TOTAL_PAGES)*100}%`;
+  $('#prev').disabled = page === 0;
+  updateNav();
+}
+
+function currentPageDone(){
+  const items = ORDER.slice(page*PER_PAGE, (page+1)*PER_PAGE);
+  return items.every(q => answers[q.id] !== undefined);
+}
+
+function updateNav(){
+  const done = currentPageDone();
+  const next = $('#next');
+  const last = page === TOTAL_PAGES - 1;
+  next.textContent = last ? '查看结果' : '下一页';
+  next.disabled = !done;
+}
+
+/* ================= 结果渲染 ================= */
+function renderResult(){
+  const r = computeResult();
+  const T = TYPES[r.idx];
+  const N = r.nearIdx !== null ? TYPES[r.nearIdx] : null;
+  const pointer = ((r.axis - 1) / 4) * 100;
+
+  const segs = [
+    '<span class="seg0">狂放酒神</span>',
+    '<span class="seg1">洒脱酒神</span>',
+    '<span class="seg2">圆满融合</span>',
+    '<span class="seg3">探索日神</span>',
+    '<span class="seg4">秩序日神</span>'
+  ].join('');
+
+  const transHTML = N ? `
+    <div class="trans">
+      <b>你在过渡带上。</b>你的位置靠近「${T.name}」与「${N.name}」的分界，
+      因此也带有一些「${N.name}」的倾向。更准确的说法是：你不是典型的单侧类型，硬把你归入任何一边都会丢信息。
+    </div>` : '';
+
+  const dimRows = Object.keys(DIM_LABEL).map(d => {
+    const v = r.dims[d];
+    const pct = ((v - 1) / 4) * 100;
+    let color = '#b6d1a8'; // 默认融合色
+    if (v >= 3.4) color = 'var(--c4)'; // 偏日神
+    else if (v <= 2.6) color = 'var(--c0)'; // 偏酒神
+    return `
+      <div class="dim">
+        <div class="dim-top"><span>${DIM_LABEL[d]}</span><span>${v.toFixed(2)}</span></div>
+        <div class="dim-bar"><i style="width:${pct}%;background:${color}"></i></div>
+      </div>`;
+  }).join('');
+
+  const notes = profileNotes(r.dims, r.idx);
+
+  // 处理昵称显示
+  const greeting = userNickname ? `${userNickname}，你的主类型` : '你的主类型';
+
+  $('#view-result').innerHTML = `
+    <div class="card">
+      <p class="small" style="margin-bottom:4px">${greeting}</p>
+      <div class="result-title">${T.name}</div>
+      <p class="tagline">${T.tagline}</p>
+
+      <div class="axis" style="margin-top:26px">
+        <div class="axis-track">${segs}</div>
+        <div class="pointer"><i style="left:${pointer}%"></i></div>
+        <div class="axis-labels"><span>酒神端</span><span>日神端</span></div>
+      </div>
+
+      <p class="small" style="margin-top:12px">
+        日神—酒神轴分：<b>${r.axis.toFixed(2)}</b> / 5.00（越高越偏日神，越低越偏酒神）
+      </p>
+
+      ${transHTML}
+
+      <p style="margin-top:20px">${T.body}</p>
+    </div>
+
+    <div class="card">
+      <div class="attr-block attr-strength">
+        <div class="attr-title">优势</div>
+        <p class="attr-desc">${T.strengths}</p>
+      </div>
+      <div class="attr-block attr-risk">
+        <div class="attr-title">风险</div>
+        <p class="attr-desc">${T.risks}</p>
+      </div>
+      <div class="attr-block attr-method" style="margin-bottom:0">
+        <div class="attr-title">适合你的创作方式</div>
+        <p class="attr-desc">${T.method}</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0; margin-bottom:16px;">你的剖面</h3>
+      ${dimRows}
+      <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--line);">
+        ${notes.map(n => `<p class="small" style="color:#5c6661; margin-bottom:8px;">· ${n}</p>`).join('')}
+      </div>
+    </div>
+
+    <div class="note" style="margin-bottom:20px">
+      本测试基于尼采日神/酒神美学构念编制，结果仅供自我探索与娱乐参考。
+    </div>
+
+    <div class="center">
+      <button class="btn ghost" id="restart">重新测一次</button>
+    </div>
+  `;
+
+  $('#restart').addEventListener('click', () => {
+    answers = {}; page = 0;
+    // 保留昵称输入框的内容，但重置存储的昵称
+    userNickname = '';
+    show('home');
+  });
+
+  show('result');
+}
+
+/* ================= 事件 ================= */
+$('#start').addEventListener('click', () => {
+  const inputVal = document.getElementById('nickname').value.trim();
+  userNickname = inputVal; // 获取输入框内容
+  answers = {}; page = 0;
+  renderQuiz();
+  show('quiz');
+});
+
+$('#prev').addEventListener('click', () => {
+  if (page > 0){ page--; renderQuiz(); }
+});
+
+$('#next').addEventListener('click', () => {
+  if (!currentPageDone()) return;
+  if (page === TOTAL_PAGES - 1){
+    renderResult();
+  } else {
+    page++; renderQuiz();
+  }
+});
+</script>
+</body>
+</html>
